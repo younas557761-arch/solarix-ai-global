@@ -82,7 +82,8 @@ form.addEventListener('submit', async (event) => {
     showMessage(error.message || 'Authentication failed. Please try again.', 'error');
   } finally {
     submitButton.disabled = false;
-    setMode(mode);
+    const isSignUp = mode === 'signup';
+    submitButton.innerHTML = isSignUp ? 'Create account <span>→</span>' : 'Sign in <span>→</span>';
   }
 });
 
