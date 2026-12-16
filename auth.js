@@ -64,7 +64,7 @@ form.addEventListener('submit', async (event) => {
         password,
         options: {
           data: { full_name: fullName },
-          emailRedirectTo: window.location.origin + '/auth.html'
+          emailRedirectTo: window.location.origin + '/auth.html?confirmed=1'
         }
       });
       if (error) throw error;
@@ -122,8 +122,21 @@ function renderSession(session) {
   if (signedIn) accountEmail.textContent = session.user.email || '';
 }
 
-authClient.auth.onAuthStateChange((_event, session) => renderSession(session));
-authClient.auth.getSession().then(({ data, error }) => {
+const confirmationReturn = new URLSearchParams(window.location.search).get('confirmed') === '1';
+
+authClient.auth.onAuthStateChange((_event, session) => {
+  renderSession(confirmationReturn ? null : session);
+});
+
+authClient.auth.getSession().then(async ({ data, error }) => {
   if (error) showMessage(error.message, 'error');
+  if (confirmationReturn) {
+    await authClient.auth.signOut({ scope: 'local' });
+    renderSession(null);
+    setMode('signin');
+    showMessage('Email confirmed successfully. Please sign in with your email and password.', 'success');
+    window.history.replaceState({}, document.title, window.location.pathname);
+    return;
+  }
   renderSession(data?.session || null);
 });
